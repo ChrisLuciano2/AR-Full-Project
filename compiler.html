@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MindAR Target Compiler</title>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.1.4/dist/mindar-image.prod.js"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
+    h2 { margin-bottom: 4px; }
+    .group { border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    label { display: block; margin-bottom: 8px; font-weight: bold; }
+    input[type=file] { display: block; margin-bottom: 8px; }
+    button { padding: 12px 24px; font-size: 16px; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; margin-top: 8px; }
+    button:disabled { background: #aaa; cursor: not-allowed; }
+    #status { margin-top: 20px; font-size: 15px; white-space: pre-line; }
+    #progress { margin-top: 10px; width: 100%; height: 20px; }
+  </style>
+</head>
+<body>
+  <h1>MindAR Multi-Target Compiler</h1>
+  <p>Select your photos for each target, then click Compile.</p>
+
+  <div class="group">
+    <label>Target 1 — select up to 5 photos</label>
+    <input type="file" id="t1" accept="image/*" multiple />
+  </div>
+  <div class="group">
+    <label>Target 2 — select up to 5 photos</label>
+    <input type="file" id="t2" accept="image/*" multiple />
+  </div>
+  <div class="group">
+    <label>Target 3 — select up to 5 photos</label>
+    <input type="file" id="t3" accept="image/*" multiple />
+  </div>
+
+  <button id="compileBtn" onclick="compile()">Compile targets.mind</button>
+  <progress id="progress" value="0" max="100" style="display:none"></progress>
+  <div id="status"></div>
+
+  <script>
+    function loadImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function compile() {
+      const btn = document.getElementById("compileBtn");
+      const status = document.getElementById("status");
+      const progressBar = document.getElementById("progress");
+
+      const inputs = [
+        document.getElementById("t1").files,
+        document.getElementById("t2").files,
+        document.getElementById("t3").files,
+      ];
+
+      for (let i = 0; i < inputs.length; i++) {
+        if (inputs[i].length === 0) {
+          status.textContent = "Please select photos for Target " + (i + 1);
+          return;
+        }
+      }
+
+      btn.disabled = true;
+      progressBar.style.display = "block";
+      status.textContent = "Loading images...";
+
+      try {
+        const allImages = [];
+        for (let i = 0; i < inputs.length; i++) {
+          status.textContent = "Loading Target " + (i + 1) + " photos...";
+          const img = await loadImage(inputs[i][0]);
+          allImages.push(img);
+        }
+
+        status.textContent = "Compiling... this may take 1-3 minutes.";
+        const compiler = new window.MINDAR.IMAGE.Compiler();
+
+        await compiler.compileImageTargets(allImages, (progress) => {
+          progressBar.value = Math.round(progress * 100);
+          status.textContent = "Compiling... " + Math.round(progress * 100) + "%";
+        });
+
+        status.textContent = "Exporting targets.mind...";
+        const buffer = await compiler.exportData();
+        const blob = new Blob([buffer]);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "targets.mind";
+        a.click();
+
+        status.textContent = "Done! targets.mind downloaded.\nTarget 0 = Target 1 | Target 1 = Target 2 | Target 2 = Target 3";
+        progressBar.value = 100;
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+        console.error(err);
+      }
+
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>

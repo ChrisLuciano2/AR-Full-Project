@@ -12,183 +12,57 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { background: #000; overflow: hidden; font-family: system-ui, sans-serif; }
 
-    /* ── Start screen ───────────────────────────────────────── */
     #start-screen {
-      position: fixed;
-      inset: 0;
-      background: #0a0a0a;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 24px;
-      z-index: 9999;
+      position: fixed; inset: 0; background: #0a0a0a;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 24px; z-index: 9999;
     }
-
-    #start-screen h1 {
-      color: #fff;
-      font-size: 22px;
-      font-weight: 600;
-      text-align: center;
-      padding: 0 32px;
-    }
-
-    #start-screen p {
-      color: rgba(255,255,255,0.5);
-      font-size: 14px;
-      text-align: center;
-      padding: 0 40px;
-      line-height: 1.6;
-    }
+    #start-screen h1 { color: #fff; font-size: 22px; font-weight: 600; text-align: center; padding: 0 32px; }
+    #start-screen p { color: rgba(255,255,255,0.5); font-size: 14px; text-align: center; padding: 0 40px; line-height: 1.6; }
 
     #start-btn {
-      margin-top: 8px;
-      padding: 16px 48px;
-      background: #555;
-      color: rgba(255,255,255,0.4);
-      border: none;
-      border-radius: 50px;
-      font-size: 17px;
-      font-weight: 600;
-      cursor: not-allowed;
-      -webkit-tap-highlight-color: transparent;
-      transition: background 0.3s, color 0.3s;
+      margin-top: 8px; padding: 16px 48px; background: #555;
+      color: rgba(255,255,255,0.4); border: none; border-radius: 50px;
+      font-size: 17px; font-weight: 600; cursor: not-allowed;
+      -webkit-tap-highlight-color: transparent; transition: background 0.3s, color 0.3s;
     }
-
     #start-btn.ready { background: #1D9E75; color: #fff; cursor: pointer; }
     #start-btn.ready:active { background: #17845f; }
 
-    #status-msg {
-      color: rgba(255,255,255,0.45);
-      font-size: 13px;
-      text-align: center;
-      padding: 0 40px;
-      min-height: 20px;
-    }
+    #status-msg { color: rgba(255,255,255,0.45); font-size: 13px; text-align: center; padding: 0 40px; min-height: 20px; }
 
-    #loader {
-      width: 28px; height: 28px;
-      border: 3px solid rgba(255,255,255,0.1);
-      border-top-color: #1D9E75;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
+    #loader { width: 28px; height: 28px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #1D9E75; border-radius: 50%; animation: spin 0.8s linear infinite; }
     #loader.hidden { display: none; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ── Debug bar ──────────────────────────────────────────── */
-    #debug-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: 10px 16px;
-      background: rgba(0,0,0,0.7);
-      color: #fff;
-      font-size: 13px;
-      z-index: 500;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    #debug-dot {
-      width: 10px; height: 10px;
-      border-radius: 50%;
-      background: #888;
-      flex-shrink: 0;
-      transition: background 0.2s;
-    }
-
-    #debug-dot.scanning  { background: #f5a623; animation: pulse 1.2s ease-in-out infinite; }
-    #debug-dot.found     { background: #1D9E75; animation: none; }
-
+    #debug-bar { position: fixed; top: 0; left: 0; right: 0; padding: 10px 16px; background: rgba(0,0,0,0.7); color: #fff; font-size: 13px; z-index: 500; display: flex; align-items: center; gap: 10px; }
+    #debug-dot { width: 10px; height: 10px; border-radius: 50%; background: #888; flex-shrink: 0; transition: background 0.2s; }
+    #debug-dot.scanning { background: #f5a623; animation: pulse 1.2s ease-in-out infinite; }
+    #debug-dot.found { background: #1D9E75; animation: none; }
     #debug-text { flex: 1; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0.3; }
-    }
-
-    /* ── Video overlay ──────────────────────────────────────── */
     #video-overlay {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0,0,0,0.75);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 1000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px); z-index: 1000;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
     }
-
     #video-overlay.visible { opacity: 1; pointer-events: all; }
-
-    #video-container {
-      width: min(92vw, 560px);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 24px 80px rgba(0,0,0,0.6);
-      background: #000;
-    }
-
+    #video-container { width: min(92vw, 560px); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,0.6); background: #000; }
     #ar-video { width: 100%; display: block; }
+    #close-btn { margin-top: 20px; padding: 13px 36px; background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 50px; font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
-    #close-btn {
-      margin-top: 20px;
-      padding: 13px 36px;
-      background: rgba(255,255,255,0.12);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 50px;
-      font-size: 15px;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* ── Scan hint ──────────────────────────────────────────── */
-    #scan-hint {
-      position: fixed;
-      bottom: 48px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: rgba(255,255,255,0.85);
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      z-index: 100;
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-
+    #scan-hint { position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.85); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; z-index: 100; white-space: nowrap; opacity: 0; transition: opacity 0.3s; }
     #scan-hint.visible { opacity: 1; }
-    #scan-hint.hidden  { opacity: 0; pointer-events: none; }
-
-    .dot {
-      width: 9px; height: 9px;
-      border-radius: 50%;
-      background: #1D9E75;
-      animation: blink 1.5s ease-in-out infinite;
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%       { opacity: 0.3; transform: scale(0.55); }
-    }
+    #scan-hint.hidden { opacity: 0; pointer-events: none; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #1D9E75; animation: blink 1.5s ease-in-out infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.55); } }
   </style>
 </head>
 <body>
 
-  <!-- Start screen -->
   <div id="start-screen">
     <h1>AR Demo</h1>
     <p>Tap Start — Chrome will ask for<br>camera access. Tap <strong style="color:#fff">Allow</strong> to continue.</p>
@@ -197,29 +71,19 @@
     <p id="status-msg">Loading AR scripts...</p>
   </div>
 
-  <!-- Debug bar — always visible after AR starts -->
   <div id="debug-bar" style="display:none;">
     <div id="debug-dot"></div>
     <span id="debug-text">Initializing...</span>
   </div>
 
-  <!-- Scan hint -->
   <div id="scan-hint">
     <span class="dot"></span>
     Point camera at target
   </div>
 
-  <!-- Video overlay -->
   <div id="video-overlay">
     <div id="video-container">
-      <video
-        id="ar-video"
-        src="video.mp4"
-        playsinline
-        webkit-playsinline
-        controls
-        preload="metadata"
-      ></video>
+      <video id="ar-video" playsinline webkit-playsinline controls preload="metadata"></video>
     </div>
     <button id="close-btn">✕ &nbsp; Close</button>
   </div>
@@ -237,9 +101,33 @@
     const debugDot    = document.getElementById('debug-dot');
     const debugText   = document.getElementById('debug-text');
 
+    const videoMap = {
+      0: 'video1.mp4',
+      1: 'video2.mp4',
+      2: 'video3.mp4'
+    };
+
     function setDebug(state, message) {
-      debugDot.className = state; // 'scanning' | 'found' | ''
+      debugDot.className = state;
       debugText.textContent = message;
+    }
+
+    function showVideo(targetIndex) {
+      arVideo.src = videoMap[targetIndex];
+      arVideo.currentTime = 0;
+      overlay.classList.add('visible');
+      scanHint.classList.add('hidden');
+      arVideo.play().catch(() => {});
+      setDebug('found', '✓ Target ' + (targetIndex + 1) + ' found!');
+    }
+
+    function hideVideo() {
+      overlay.classList.remove('visible');
+      arVideo.pause();
+      arVideo.currentTime = 0;
+      arVideo.src = '';
+      scanHint.classList.remove('hidden');
+      setDebug('scanning', 'Scanning — point camera at your target');
     }
 
     window.addEventListener('load', () => {
@@ -256,16 +144,12 @@
       statusMsg.textContent = 'Requesting camera access...';
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment' }
-        });
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         stream.getTracks().forEach(t => t.stop());
-
         statusMsg.textContent = 'Starting AR...';
 
         const scene = document.createElement('a-scene');
-        scene.setAttribute('mindar-image',
-          'imageTargetSrc: targets.mind; autoStart: true; uiLoading: yes; uiScanning: no;');
+        scene.setAttribute('mindar-image', 'imageTargetSrc: targets.mind; autoStart: true; uiLoading: yes; uiScanning: no;');
         scene.setAttribute('color-space', 'sRGB');
         scene.setAttribute('renderer', 'colorManagement: true; physicallyCorrectLights: true');
         scene.setAttribute('vr-mode-ui', 'enabled: false');
@@ -276,17 +160,27 @@
         camera.setAttribute('look-controls', 'enabled: false');
         scene.appendChild(camera);
 
-        const target = document.createElement('a-entity');
-        target.setAttribute('mindar-image-target', 'targetIndex: 0');
-        target.id = 'ar-target';
+        [0, 1, 2].forEach((index) => {
+          const target = document.createElement('a-entity');
+          target.setAttribute('mindar-image-target', 'targetIndex: ' + index);
 
-        const plane = document.createElement('a-plane');
-        plane.setAttribute('position', '0 0 0');
-        plane.setAttribute('width', '1');
-        plane.setAttribute('height', '1');
-        plane.setAttribute('material', 'opacity: 0; transparent: true');
-        target.appendChild(plane);
-        scene.appendChild(target);
+          const plane = document.createElement('a-plane');
+          plane.setAttribute('position', '0 0 0');
+          plane.setAttribute('width', '1');
+          plane.setAttribute('height', '1');
+          plane.setAttribute('material', 'opacity: 0; transparent: true');
+          target.appendChild(plane);
+          scene.appendChild(target);
+
+          target.addEventListener('targetFound', () => showVideo(index));
+          target.addEventListener('targetLost', () => {
+            if (overlay.classList.contains('visible')) {
+              arVideo.pause();
+              setDebug('scanning', 'Target lost — keep scanning...');
+            }
+          });
+        });
+
         document.body.appendChild(scene);
 
         scene.addEventListener('loaded', () => {
@@ -294,21 +188,6 @@
           scanHint.classList.add('visible');
           debugBar.style.display = 'flex';
           setDebug('scanning', 'Scanning — point camera at your target');
-
-          const arTarget = document.getElementById('ar-target');
-
-          arTarget.addEventListener('targetFound', () => {
-            setDebug('found', '✓ Target found!');
-            scanHint.classList.add('hidden');
-            overlay.classList.add('visible');
-            arVideo.currentTime = 0;
-            arVideo.play().catch(() => {});
-          });
-
-          arTarget.addEventListener('targetLost', () => {
-            setDebug('scanning', 'Target lost — keep scanning...');
-            arVideo.pause();
-          });
         });
 
       } catch (err) {
@@ -322,13 +201,7 @@
       }
     });
 
-    closeBtn.addEventListener('click', () => {
-      overlay.classList.remove('visible');
-      arVideo.pause();
-      arVideo.currentTime = 0;
-      scanHint.classList.remove('hidden');
-      setDebug('scanning', 'Scanning — point camera at your target');
-    });
+    closeBtn.addEventListener('click', hideVideo);
   </script>
 
 </body>
